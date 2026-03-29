@@ -69,17 +69,7 @@ if exist "dist" rmdir /s /q "dist"
 if exist "policy_manager.spec" del /q "policy_manager.spec"
 
 :: Сборка EXE с опциями
-python -m PyInstaller ^
-    --onefile ^
-    --windowed ^
-    --name "PolicyManager" ^
-    --icon=NONE ^
-    --add-data "README.md;." ^
-    --hidden-import=tkinter ^
-    --hidden-import=tkinter.ttk ^
-    --hidden-import=tkinter.messagebox ^
-    --hidden-import=tkinter.scrolledtext ^
-    policy_manager.py
+python -m PyInstaller --onefile --windowed --name "PolicyManager" --icon=NONE --add-data "README.md;." --hidden-import=tkinter --hidden-import=tkinter.ttk --hidden-import=tkinter.messagebox --hidden-import=tkinter.scrolledtext policy_manager.py
 
 if %errorlevel% neq 0 (
     echo.
