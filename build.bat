@@ -1,72 +1,65 @@
 @echo off
-chcp 65001 >nul
+setlocal enabledelayedexpansion
+chcp 65001 >nul 2>&1
 title Windows Admin Policy Builder
 
-echo ========================================================
-echo   Windows User Policy Tool - Build Script (EXE Creator)
-echo ========================================================
-echo.
+REM === Build Script for WinPolicyManager ===
 
-REM Проверка наличия Python
+REM Check Python
 python --version >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] Python не найден! Пожалуйста, установите Python 3.x
-    echo Скачайте с: https://www.python.org/downloads/
+    echo [ERROR] Python not found! Please install Python 3.x from python.org
     pause
     exit /b 1
 )
 
-echo [OK] Python найден.
-echo.
+echo [OK] Python found.
 
-REM Установка необходимых библиотек
-echo [INFO] Установка библиотеки pyinstaller...
-pip install pyinstaller --quiet
-if %errorlevel% neq 0 (
-    echo [WARN] Возможны проблемы с установкой pyinstaller, пробуем продолжить...
-)
+REM Install pyinstaller
+echo [INFO] Installing pyinstaller...
+pip install pyinstaller --quiet --disable-pip-version-check
 
-echo.
-echo [INFO] Компиляция admin_tool.py в exe...
-echo.
+echo [INFO] Compiling admin_tool.py to EXE...
 
-REM Создание EXE файла
-REM --onefile: создать один исполняемый файл
-REM --windowed: скрыть консольное окно (для GUI приложений)
-REM --icon: (опционально) можно добавить иконку
-REM --name: имя выходного файла
+REM Build EXE
 pyinstaller --onefile --windowed --name "WinPolicyManager" --clean admin_tool.py
 
 if %errorlevel% equ 0 (
     echo.
-    echo ========================================================
-    echo   СБОРКА ЗАВЕРШЕНА УСПЕШНО!
-    echo ========================================================
+    echo ========================================
+    echo   BUILD SUCCESSFUL!
+    echo ========================================
     echo.
-    echo Ваш EXE файл находится в папке: .\dist\WinPolicyManager.exe
+    echo EXE location: .\dist\WinPolicyManager.exe
     echo.
-    echo Инструкция:
-    echo 1. Запустите WinPolicyManager.exe от имени Администратора
-    echo 2. Настройте нужные ограничения в графическом интерфейсе
-    echo 3. Нажмите "Применить" или "Создать .REG файл" для GPO
-    echo.
-    echo Файл исходного кода: admin_tool.py
-    echo Файл сборки: build\WinPolicyManager\WinPolicyManager.exe.manifest (если нужен)
+    echo Usage:
+    echo 1. Run WinPolicyManager.exe as Administrator
+    echo 2. Configure user restrictions in GUI
+    echo 3. Click Apply or Export REG for GPO
     echo.
     
-    REM Очистка мусора (опционально, раскомментируйте если нужно)
-    :: rmdir /s /q build
-    :: del WinPolicyManager.spec
+    if exist "dist\WinPolicyManager.exe" (
+        echo File size:
+        dir dist\WinPolicyManager.exe
+    )
     
-    dir dist\WinPolicyManager.exe
+    REM Cleanup option
     echo.
-    echo Готово! Нажмите любую клавишу для выхода...
+    set /p cleanup="Clean up build files? (Y/N): "
+    if /i "!cleanup!"=="Y" (
+        if exist "build" rmdir /s /q build
+        if exist "WinPolicyManager.spec" del WinPolicyManager.spec
+        echo Cleaned up.
+    )
+    
+    echo.
+    echo Press any key to exit...
     pause >nul
 ) else (
     echo.
-    echo [ERROR] Произошла ошибка при компиляции.
-    echo Проверьте логи выше или попробуйте запустить команду вручную:
-    echo pyinstaller --onefile --windowed admin_tool.py
+    echo [ERROR] Build failed!
+    echo Try running manually:
+    echo   pyinstaller --onefile --windowed admin_tool.py
     echo.
     pause
 )
